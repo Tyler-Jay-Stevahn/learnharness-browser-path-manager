@@ -1,0 +1,13 @@
+{
+  "apiVersion": 1,
+  "id": "browser-path-manager",
+  "name": "Browser Path Manager",
+  "icon": "globe",
+  "version": "0.3.0",
+  "minAppVersion": "0.9.0",
+  "author": "Tyler-Jay-Stevahn",
+  "description": "Auto-detects Brave, Vivaldi, Edge, Chromium, Chrome, or a custom Chromium browser and sets CHROME_PATH for LearnHarness's headless demo verifier.",
+  "main": "main.js",
+  "backend": "backend.cjs",
+  "styles": "styles.css"
+}
