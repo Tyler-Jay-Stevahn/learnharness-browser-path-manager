@@ -195,8 +195,43 @@ export function resolveBrowserSelection(
 	};
 }
 
-/** Safely run `<executable> --version` without a shell to verify the binary works. */
-export function testBrowserExecutable(filePath: string | null): Promise<BrowserTestResult> {
+/** Build safe, non-GUI test arguments for verifying a Chromium browser binary. */
+export function buildBrowserTestArgs(platform: NodeJS.Platform = process.platform): string[] {
+	if (platform === "win32") {
+		// Windows Chromium binaries are GUI-subsystem executables: bare `--version`
+		// can open a visible browser window or produce empty stdout. A headless
+		// `--dump-dom about:blank` probe stays invisible and proves headless launch works.
+		return [
+			"--headless=new",
+			"--disable-gpu",
+			"--no-first-run",
+			"--no-default-browser-check",
+			"--dump-dom",
+			"about:blank",
+		];
+	}
+	return ["--version"];
+}
+
+/** Format a clean status message from a successful browser probe. */
+export function formatBrowserTestSuccess(
+	platform: NodeJS.Platform,
+	stdout: string,
+	stderr: string,
+): string {
+	if (platform === "win32") {
+		return "Headless browser launch succeeded";
+	}
+	const line = (stdout || stderr || "").trim().split(/\r?\n/)[0]?.trim();
+	return line || "Executable responded successfully";
+}
+
+/** Safely probe the browser binary without a shell (`--version` on Linux/macOS, headless probe on Windows). */
+export function testBrowserExecutable(
+	filePath: string | null,
+	options?: { platform?: NodeJS.Platform },
+): Promise<BrowserTestResult> {
+	const platform = options?.platform ?? process.platform;
 	if (!filePath) {
 		return Promise.resolve({
 			ok: false,
@@ -204,29 +239,30 @@ export function testBrowserExecutable(filePath: string | null): Promise<BrowserT
 			error: "No browser executable is currently selected.",
 		});
 	}
-	if (!isUsableExecutable(filePath)) {
+	if (!isUsableExecutable(filePath, platform)) {
 		return Promise.resolve({
 			ok: false,
 			path: filePath,
 			error: `Executable not found or not runnable: ${filePath}`,
 		});
 	}
+	const args = buildBrowserTestArgs(platform);
+	const timeout = platform === "win32" ? 10_000 : 6_000;
 	return new Promise((resolve) => {
 		execFile(
 			filePath,
-			["--version"],
-			{ timeout: 6_000, maxBuffer: 64 * 1024, windowsHide: true },
+			args,
+			{ timeout, maxBuffer: 64 * 1024, windowsHide: true },
 			(error, stdout, stderr) => {
 				if (error) {
 					const detail = (stderr || error.message || "Could not launch browser executable").trim();
 					resolve({ ok: false, path: filePath, error: detail });
 					return;
 				}
-				const line = (stdout || stderr || "").trim().split(/\r?\n/)[0]?.trim();
 				resolve({
 					ok: true,
 					path: filePath,
-					version: line || "Executable responded successfully",
+					version: formatBrowserTestSuccess(platform, stdout, stderr),
 				});
 			},
 		);

@@ -2,8 +2,8 @@
 import type { PluginBadgeProps, PluginSelectOption, PluginUi } from "learnharness-plugin-api";
 import type { BrowserPathSettings, BrowserPathStatus, BrowserTestResult } from "./shared.ts";
 
-const PLUGIN_VERSION = "0.3.0";
-const TESTED_LEARNHARNESS_BUILD = "LearnHarness v0.9.1 (d283aa11)";
+const PLUGIN_VERSION = "0.3.1";
+const TESTED_LEARNHARNESS_BUILD = "LearnHarness v0.9.3 (721c1c04)";
 const DETECTED_PREFIX = "detected:";
 
 export interface SettingsViewDeps {
@@ -138,7 +138,7 @@ export function mountSettingsView(container: HTMLElement, signal: AbortSignal, d
 			variant: "outline",
 			size: "sm",
 			disabled: true,
-			title: "Run --version on the active browser executable",
+			title: "Verify the active browser executable responds cleanly",
 			async onClick() {
 				if (testing || busy || !status?.ready) return;
 				testing = true;

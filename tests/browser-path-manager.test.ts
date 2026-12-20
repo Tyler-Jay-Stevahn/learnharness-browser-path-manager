@@ -5,8 +5,10 @@ import path from "node:path";
 import test from "node:test";
 import { activate } from "../src/backend.ts";
 import {
+	buildBrowserTestArgs,
 	buildCandidates,
 	detectChromiumBrowsers,
+	formatBrowserTestSuccess,
 	resolveBrowserSelection,
 	testBrowserExecutable,
 } from "../src/browsers.ts";
@@ -64,6 +66,28 @@ test("buildCandidates includes platform-specific Brave paths for Linux, macOS, a
 	assert.ok(
 		buildCandidates("win32", { PROGRAMFILES: "C:\\Program Files", LOCALAPPDATA: "C:\\Users\\Test\\AppData\\Local" })
 			.some((c) => c.path.endsWith("brave.exe")),
+	);
+});
+
+test("buildBrowserTestArgs and formatBrowserTestSuccess use headless probe on Windows and --version on POSIX", () => {
+	const winArgs = buildBrowserTestArgs("win32");
+	assert.ok(winArgs.includes("--headless=new"));
+	assert.ok(winArgs.includes("--dump-dom"));
+	assert.ok(!winArgs.includes("--version"));
+	assert.equal(
+		formatBrowserTestSuccess("win32", "<html><head></head><body></body></html>", ""),
+		"Headless browser launch succeeded",
+	);
+
+	assert.deepEqual(buildBrowserTestArgs("linux"), ["--version"]);
+	assert.deepEqual(buildBrowserTestArgs("darwin"), ["--version"]);
+	assert.equal(
+		formatBrowserTestSuccess("linux", "Brave Browser 159.1.101.63\n", ""),
+		"Brave Browser 159.1.101.63",
+	);
+	assert.equal(
+		formatBrowserTestSuccess("darwin", "", ""),
+		"Executable responded successfully",
 	);
 });
 

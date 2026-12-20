@@ -1,6 +1,6 @@
-# Browser Path Manager for LearnHarness (Beta — v0.3.0)
+# Browser Path Manager for LearnHarness (Beta — v0.3.1)
 
-> **Status: Beta (`v0.3.0`)** — Built and verified for [`amosblomqvist/learnharness`](https://github.com/amosblomqvist/learnharness) **v0.9.1** (`d283aa11`). If you report an issue on a newer LearnHarness release, please include your LearnHarness version/commit.
+> **Status: Beta (`v0.3.1`)** — Built and verified for [`amosblomqvist/learnharness`](https://github.com/amosblomqvist/learnharness) **v0.9.3** (commit [`721c1c04`](https://github.com/amosblomqvist/learnharness/commit/721c1c04)). If you report an issue on a newer LearnHarness release, please include your LearnHarness version/commit.
 
 Auto-detects installed Chromium-based browsers (**Brave**, **Vivaldi**, **Microsoft Edge**, **Opera**, **Chromium**, **Google Chrome**) on Linux, macOS, and Windows — or uses a custom executable path — and automatically sets `CHROME_PATH` for [LearnHarness](https://learnharness.ai)'s headless interactive demo verifier.
 
@@ -15,14 +15,14 @@ When running LearnHarness via Node/Next.js (outside the Electron desktop bundle)
 - **Native Settings UI (`Settings → Browser Path Manager`):**
   - Live **Active / Not found** status badge and active executable path.
   - **Browser** selector (`Auto-detect`, every detected Chromium browser on your machine, or `Custom executable path…`).
-  - **Test** button that runs `<browser> --version` safely (no shell) to confirm the executable works.
+  - **Test** button that safely probes the executable without a shell (`--version` on Linux/macOS, headless `--dump-dom about:blank` on Windows so no visible browser window pops up).
   - **Rescan** button if you install a browser while LearnHarness is running.
 - **Clean deactivation:** Restores your original `CHROME_PATH` environment variable if you disable the plugin.
 
 ## Requirements & Tested Baseline
 
 - LearnHarness **0.9.0** or newer (uses native `ctx.ui` settings controls).
-- Built and verified against [`amosblomqvist/learnharness`](https://github.com/amosblomqvist/learnharness) **v0.9.1** (commit [`d283aa11`](https://github.com/amosblomqvist/learnharness/commit/d283aa11)).
+- Built and verified against [`amosblomqvist/learnharness`](https://github.com/amosblomqvist/learnharness) **v0.9.3** (commit [`721c1c04`](https://github.com/amosblomqvist/learnharness/commit/721c1c04)).
 - Any installed Chromium-based browser (Brave, Vivaldi, Edge, Opera, Chromium, or Google Chrome).
 - For Option 1 (Prebuilt ZIP): `curl` and `unzip` (Linux/macOS) or PowerShell (Windows).
 - For Option 2 (Build from source): `git`, Node.js 22+, and `npm`.
@@ -40,7 +40,7 @@ Set `PLUGINS_DIR` on the first line if your LearnHarness folder is in a differen
 ```bash
 PLUGINS_DIR="$HOME/learnharness/data/plugins"
 mkdir -p "$PLUGINS_DIR"
-curl -fsSL "https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager/releases/download/v0.3.0/browser-path-manager-0.3.0.zip" -o /tmp/browser-path-manager.zip
+curl -fsSL "https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager/releases/download/v0.3.1/browser-path-manager-0.3.1.zip" -o /tmp/browser-path-manager.zip
 rm -rf "$PLUGINS_DIR/browser-path-manager/dist"
 unzip -qo /tmp/browser-path-manager.zip -d "$PLUGINS_DIR"
 rm -f /tmp/browser-path-manager.zip
@@ -52,7 +52,7 @@ rm -f /tmp/browser-path-manager.zip
 $PluginsDir = "$HOME\learnharness\data\plugins"
 New-Item -ItemType Directory -Force -Path $PluginsDir | Out-Null
 $ZipPath = Join-Path $env:TEMP "browser-path-manager.zip"
-Invoke-WebRequest -Uri "https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager/releases/download/v0.3.0/browser-path-manager-0.3.0.zip" -OutFile $ZipPath
+Invoke-WebRequest -Uri "https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager/releases/download/v0.3.1/browser-path-manager-0.3.1.zip" -OutFile $ZipPath
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $PluginsDir "browser-path-manager\dist")
 Expand-Archive -Path $ZipPath -DestinationPath $PluginsDir -Force
 Remove-Item -Force $ZipPath
@@ -68,7 +68,7 @@ Set `PLUGINS_DIR` on the first line if your LearnHarness folder is in a differen
 PLUGINS_DIR="$HOME/learnharness/data/plugins"
 mkdir -p "$PLUGINS_DIR"
 rm -rf /tmp/learnharness-browser-path-manager
-git clone --branch v0.3.0 --depth 1 https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager.git /tmp/learnharness-browser-path-manager
+git clone --branch v0.3.1 --depth 1 https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager.git /tmp/learnharness-browser-path-manager
 cd /tmp/learnharness-browser-path-manager
 npm ci
 npm run install:local -- "$PLUGINS_DIR"
@@ -83,7 +83,7 @@ $PluginsDir = "$HOME\learnharness\data\plugins"
 New-Item -ItemType Directory -Force -Path $PluginsDir | Out-Null
 $BuildDir = Join-Path $env:TEMP "learnharness-browser-path-manager"
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $BuildDir
-git clone --branch v0.3.0 --depth 1 https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager.git $BuildDir
+git clone --branch v0.3.1 --depth 1 https://github.com/Tyler-Jay-Stevahn/learnharness-browser-path-manager.git $BuildDir
 Push-Location $BuildDir
 npm ci
 npm run install:local -- "$PluginsDir"
@@ -112,4 +112,4 @@ This creates `release/browser-path-manager-<version>.zip` (structured as `browse
 
 - **Created by:** Designed and implemented 100% by **Antigravity** (Google DeepMind).
 - **Plugin license:** **MIT License** (see [LICENSE](LICENSE)).
-- **Built for:** [LearnHarness](https://github.com/amosblomqvist/learnharness) (`v0.9.1`, commit `d283aa11`).
+- **Built for:** [LearnHarness](https://github.com/amosblomqvist/learnharness) (`v0.9.3`, commit `721c1c04`).
